@@ -1,0 +1,72 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: dynamic-endpoint-service
+  namespace: dynamic-endpoint
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: dynamic-endpoint-service
+  template:
+    metadata:
+      labels:
+        app: dynamic-endpoint-service
+    spec:
+      containers:
+        - name: app
+          image: dynamic-endpoint-service:latest
+          ports:
+            - containerPort: 8882
+          env:
+            - name: NODE_ID
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+            - name: SPRING_PROFILES_ACTIVE
+              value: "k8s"
+            - name: DATABASE_URL
+              value: "jdbc:postgresql://postgres-service:5432/dynamic_endpoints"
+            - name: REDIS_HOST
+              value: "redis-service"
+            - name: KAFKA_BOOTSTRAP_SERVERS
+              value: "kafka-service:9092"
+          resources:
+            requests:
+              memory: "512Mi"
+              cpu: "500m"
+            limits:
+              memory: "1Gi"
+              cpu: "1000m"
+          livenessProbe:
+            httpGet:
+              path: /actuator/health
+              port: 8882
+            initialDelaySeconds: 60
+            periodSeconds: 30
+          readinessProbe:
+            httpGet:
+              path: /actuator/health
+              port: 8882
+            initialDelaySeconds: 30
+            periodSeconds: 10
+          volumeMounts:
+            - name: config-volume
+              mountPath: /app/config
+      volumes:
+        - name: config-volume
+          configMap:
+            name: dynamic-endpoint-config
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: dynamic-endpoint-service
+  namespace: dynamic-endpoint
+spec:
+  selector:
+    app: dynamic-endpoint-service
+  ports:
+    - port: 8882
+      targetPort: 8882
+  type: ClusterIP

@@ -1,0 +1,24 @@
+services:
+  camunda-backend-srv:
+    build:
+      context: .          # thư mục chứa Dockerfile
+      dockerfile: Dockerfile
+    image: dynamic-endpoint-srv:latest
+    container_name: dynamic-endpoint-srv
+    networks:
+      - camunda-platform   # phải khớp tên network ngoài
+    ports:
+      - "8706:8706"
+    volumes:
+      - /home/ubuntu/Documents/tools/backend/logs/:/logs/
+    restart: unless-stopped
+    environment:
+      # Nếu cần override bất kỳ biến môi trường Spring Boot nào, thêm ở đây
+      # SPRING_PROFILES_ACTIVE: prod
+      # SERVER_PORT: 8706
+      TZ: Asia/Bangkok      # giữ đúng timezone log
+
+networks:
+  camunda-platform:
+    external: true
+    name: kamunda_camunda-platform   # chính xác với network hiện có
