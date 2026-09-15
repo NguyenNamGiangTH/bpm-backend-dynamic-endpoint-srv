@@ -1,24 +1,57 @@
 services:
-  camunda-backend-srv:
+
+  dynamic-endpoint-srv:
     build:
-      context: .          # thư mục chứa Dockerfile
+      context: .
       dockerfile: Dockerfile
-    image: dynamic-endpoint-srv:latest
+
+    image: dynamic-endpoint-srv:dev
     container_name: dynamic-endpoint-srv
-    networks:
-      - camunda-platform   # phải khớp tên network ngoài
+
     ports:
       - "8706:8706"
-    volumes:
-      - /home/ubuntu/Documents/tools/backend/logs/:/logs/
-    restart: unless-stopped
+
     environment:
-      # Nếu cần override bất kỳ biến môi trường Spring Boot nào, thêm ở đây
-      # SPRING_PROFILES_ACTIVE: prod
-      # SERVER_PORT: 8706
-      TZ: Asia/Bangkok      # giữ đúng timezone log
+      # ============================================
+      # SPRING
+      # ============================================
+      SPRING_PROFILES_ACTIVE: dev
+      SERVER_PORT: 8706
+
+      # ============================================
+      # POSTGRES
+      # container -> container
+      # ============================================
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-endpoint:5432/dynamic_endpoint
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: postgres
+
+      # ============================================
+      # REDIS
+      # ============================================
+      SPRING_DATA_REDIS_URL: redis://redis:6379
+
+      # ============================================
+      # KAFKA
+      # Kafka INTERNAL listener
+      # ============================================
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+
+      # ============================================
+      # TIMEZONE
+      # ============================================
+      TZ: Asia/Bangkok
+
+    volumes:
+      - ./logs:/logs
+
+    networks:
+      - bpm-platform
+
+    restart: unless-stopped
+
 
 networks:
-  camunda-platform:
+  bpm-platform:
     external: true
-    name: kamunda_camunda-platform   # chính xác với network hiện có
+    name: bpm-platform_default
