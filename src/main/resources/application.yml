@@ -19,9 +19,9 @@ spring:
     active: ${SPRING_PROFILES_ACTIVE:dev}
 
   datasource:
-    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/camunda8}
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5436/dynamic_endpoint}
     username: ${DATABASE_USERNAME:postgres}
-    password: ${DATABASE_PASSWORD:Ab@123456}
+    password: ${DATABASE_PASSWORD:postgres}
     driver-class-name: org.postgresql.Driver
     hikari:
       maximum-pool-size: 20

@@ -1,21 +1,25 @@
 spring:
   datasource:
-    url: jdbc:postgresql://10.0.0.50:5434/camunda8
-    username: admin
-    password: Ab@123456
+    url: jdbc:postgresql://10.0.0.14:5436/dynamic_endpoint
+    username: postgres
+    password: postgres
 
   jpa:
     show-sql: true
+
+    hibernate:
+      ddl-auto: update
+
     properties:
       hibernate:
         format_sql: true
 
   data:
     redis:
-      url: redis://10.0.0.23:6379
+      url: redis://localhost:6379
 
   kafka:
-    bootstrap-servers: 10.0.0.23:9093
+    bootstrap-servers: localhost:9093
 
 logging:
   level:

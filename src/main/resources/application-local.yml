@@ -1,11 +1,15 @@
 spring:
   datasource:
-    url: jdbc:postgresql://localhost:5432/camunda8
+    url: jdbc:postgresql://localhost:5436/dynamic_endpoint
     username: postgres
-    password: Ab@123456
+    password: postgres
 
   jpa:
     show-sql: true
+
+    hibernate:
+      ddl-auto: update
+
     properties:
       hibernate:
         format_sql: true
