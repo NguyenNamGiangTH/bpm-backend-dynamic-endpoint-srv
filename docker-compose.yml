@@ -1,55 +1,23 @@
 services:
-
   dynamic-endpoint-srv:
     build:
       context: .
       dockerfile: Dockerfile
-
     image: dynamic-endpoint-srv:dev
     container_name: dynamic-endpoint-srv
-
     ports:
-      - "8706:8706"
-
+      - "${ENDPOINT_PUBLIC_PORT:-8706}:8706"
+    # Inject Docker-internal DB, Redis, Kafka addresses and passwords.
+    env_file:
+      - .env.dev
     environment:
-      # ============================================
-      # SPRING
-      # ============================================
       SPRING_PROFILES_ACTIVE: dev
-      SERVER_PORT: 8706
-
-      # ============================================
-      # POSTGRES
-      # container -> container
-      # ============================================
-      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-endpoint:5432/dynamic_endpoint
-      SPRING_DATASOURCE_USERNAME: postgres
-      SPRING_DATASOURCE_PASSWORD: postgres
-
-      # ============================================
-      # REDIS
-      # ============================================
-      SPRING_DATA_REDIS_URL: redis://redis:6379
-
-      # ============================================
-      # KAFKA
-      # Kafka INTERNAL listener
-      # ============================================
-      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
-
-      # ============================================
-      # TIMEZONE
-      # ============================================
       TZ: Asia/Bangkok
-
     volumes:
       - ./logs:/logs
-
     networks:
       - bpm-platform
-
     restart: unless-stopped
-
 
 networks:
   bpm-platform:
